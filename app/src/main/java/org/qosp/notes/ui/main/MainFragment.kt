@@ -148,6 +148,9 @@ open class MainFragment : AbstractNotesFragment(R.layout.fragment_main) {
     open fun actionToSearch(searchQuery: String = ""): NavDirections =
         MainFragmentDirections.actionMainToSearch().setSearchQuery(searchQuery)
 
+    override fun actionToTags(noteId: Long): NavDirections =
+        MainFragmentDirections.actionMainToTags().setNoteId(noteId)
+
     override fun onNoteClick(noteId: Long, position: Int, viewBinding: LayoutNoteBinding) {
         goToEditor(noteId, sharedElement = viewBinding.root, fromPosition = position)
     }

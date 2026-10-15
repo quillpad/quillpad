@@ -18,6 +18,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
+import androidx.navigation.NavDirections
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -42,6 +43,7 @@ import org.qosp.notes.ui.common.recycler.NoteRecyclerListener
 import org.qosp.notes.ui.common.recycler.onBackPressedHandler
 import org.qosp.notes.ui.utils.collect
 import org.qosp.notes.ui.utils.liftAppBarOnScroll
+import org.qosp.notes.ui.utils.navigateSafely
 import org.qosp.notes.ui.utils.shareNote
 import org.qosp.notes.ui.utils.views.BottomSheet
 import org.qosp.notes.ui.widget.WidgetUpdateHelper
@@ -55,6 +57,8 @@ abstract class AbstractNotesFragment(@LayoutRes resId: Int) : BaseFragment(resId
     abstract val model: AbstractNotesViewModel
     abstract val emptyIndicator: View
     abstract val swipeRefreshLayout: SwipeRefreshLayout
+
+    open fun actionToTags(noteId: Long): NavDirections? = null
 
     open val isSelectionEnabled = true
     open val appBarLayout: AppBarLayout? = null
@@ -442,6 +446,7 @@ abstract class AbstractNotesFragment(@LayoutRes resId: Int) : BaseFragment(resId
     fun showMenuForNote(position: Int, isSelectionEnabled: Boolean = true) {
         val note = recyclerAdapter.getItemAtPosition(position)
         val isNormal = !note.isDeleted && !note.isArchived
+        val tagsAction = actionToTags(note.id)
 
         BottomSheet.show(note.title, parentFragmentManager) {
             action(R.string.action_unpin, R.drawable.ic_unpin, condition = note.isPinned && isNormal) {
@@ -511,6 +516,9 @@ abstract class AbstractNotesFragment(@LayoutRes resId: Int) : BaseFragment(resId
             action(R.string.action_export, R.drawable.ic_export_note) {
                 activityModel.notesToBackup = setOf(note)
                 exportNotesLauncher.launch(null)
+            }
+            action("Tags", R.drawable.ic_tag, condition = tagsAction != null && !note.isDeleted) {
+                tagsAction?.let { findNavController().navigateSafely(it) }
             }
             action(R.string.action_share, R.drawable.ic_share) {
                 shareNote(requireContext(), note)

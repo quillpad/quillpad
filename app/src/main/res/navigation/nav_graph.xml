@@ -16,6 +16,10 @@
         <action
                 android:id="@+id/action_main_to_search"
                 app:destination="@id/fragment_search"/>
+        <action
+            android:id="@+id/action_main_to_tags"
+            app:destination="@id/fragment_tags"
+            app:popUpTo="@id/fragment_main" />
     </fragment>
 
     <fragment
@@ -140,6 +144,10 @@
         <action
                 android:id="@+id/action_search_to_editor"
                 app:destination="@id/fragment_editor"/>
+        <action
+            android:id="@+id/action_search_to_tags"
+            app:destination="@id/fragment_tags"
+            app:popUpTo="@id/fragment_search" />
     </fragment>
 
     <fragment

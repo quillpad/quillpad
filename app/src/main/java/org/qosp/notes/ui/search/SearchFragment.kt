@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.View
 import androidx.appcompat.widget.Toolbar
 import androidx.core.widget.doAfterTextChanged
+import androidx.navigation.NavDirections
 import androidx.navigation.fragment.FragmentNavigatorExtras
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
@@ -37,6 +38,9 @@ class SearchFragment : AbstractNotesFragment(resId = R.layout.fragment_search) {
         get() = binding.indicatorNotesEmpty
     override val toolbar: Toolbar
         get() = binding.toolbar
+
+    override fun actionToTags(noteId: Long): NavDirections =
+        SearchFragmentDirections.actionSearchToTags().setNoteId(noteId)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
