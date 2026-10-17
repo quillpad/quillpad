@@ -5,9 +5,12 @@ import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.addCallback
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -22,8 +25,10 @@ import org.qosp.notes.ui.tags.dialog.EditTagDialog
 import org.qosp.notes.ui.tags.recycler.TagsRecyclerAdapter
 import org.qosp.notes.ui.tags.recycler.TagsRecyclerListener
 import org.qosp.notes.ui.utils.collect
+import org.qosp.notes.ui.utils.hideKeyboard
 import org.qosp.notes.ui.utils.liftAppBarOnScroll
 import org.qosp.notes.ui.utils.navigateSafely
+import org.qosp.notes.ui.utils.showKeyboard
 import org.qosp.notes.ui.utils.viewBinding
 import org.qosp.notes.ui.utils.views.BottomSheet
 
@@ -36,6 +41,8 @@ class TagsFragment : BaseFragment(R.layout.fragment_tags) {
     private val args: TagsFragmentArgs by navArgs()
 
     private lateinit var adapter: TagsRecyclerAdapter
+    private var allTags: List<TagData> = emptyList()
+    private var hideSearchOnBack: OnBackPressedCallback? = null
 
     override val toolbar: Toolbar
         get() = binding.layoutAppBar.toolbar
@@ -46,6 +53,25 @@ class TagsFragment : BaseFragment(R.layout.fragment_tags) {
         super.onViewCreated(view, savedInstanceState)
 
         setupRecyclerView()
+
+        hideSearchOnBack = requireActivity().onBackPressedDispatcher.addCallback(
+            viewLifecycleOwner,
+            enabled = false
+        ) {
+            binding.editTextTagSearch.apply {
+                hideKeyboard()
+                text?.clear()
+                clearFocus()
+                isVisible = false
+            }
+            hideSearchOnBack?.isEnabled = false
+        }
+
+        binding.editTextTagSearch.doAfterTextChanged {
+            updateSearchBackCallback()
+            submitFilteredTags()
+        }
+        updateSearchBackCallback()
 
         enlistTags()
 
@@ -88,6 +114,7 @@ class TagsFragment : BaseFragment(R.layout.fragment_tags) {
     @Deprecated("Deprecated in Java")
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
+            R.id.action_search_tags -> showTagSearch()
             R.id.action_create_tag -> EditTagDialog.build(null).show(childFragmentManager, null)
             R.id.action_sort_tags_created_asc -> activityModel.setSortTagsMethod(SortTagsMethod.CREATION_ASC)
             R.id.action_sort_tags_created_desc -> activityModel.setSortTagsMethod(SortTagsMethod.CREATION_DESC)
@@ -99,9 +126,24 @@ class TagsFragment : BaseFragment(R.layout.fragment_tags) {
         return super.onOptionsItemSelected(item)
     }
 
+    private fun showTagSearch() {
+        binding.editTextTagSearch.apply {
+            isVisible = true
+            requestFocus()
+            selectAll()
+            showKeyboard()
+        }
+        updateSearchBackCallback()
+    }
+
     override fun onDestroyView() {
         adapter.listener = null
+        hideSearchOnBack = null
         super.onDestroyView()
+    }
+
+    private fun updateSearchBackCallback() {
+        hideSearchOnBack?.isEnabled = binding.editTextTagSearch.isVisible
     }
 
     private fun enlistTags() {
@@ -123,8 +165,25 @@ class TagsFragment : BaseFragment(R.layout.fragment_tags) {
 
         // Displaying the tags.
         sortedTagsList.collect(viewLifecycleOwner) {
-            adapter.submitList(it)
+            allTags = it
+            submitFilteredTags()
         }
+    }
+
+    private fun submitFilteredTags() {
+        val query = binding.editTextTagSearch.text?.toString()?.trim().orEmpty()
+        val filteredTags = allTags.filter {
+            it.tag.name.contains(query, ignoreCase = true)
+        }
+
+        binding.indicatorTagsEmptyText.setText(
+            if (query.isNotEmpty() && filteredTags.isEmpty()) {
+                R.string.indicator_no_results_found
+            } else {
+                R.string.indicator_tags_empty
+            }
+        )
+        adapter.submitList(filteredTags)
     }
 
     private fun setupRecyclerView() {
