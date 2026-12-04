@@ -1,5 +1,7 @@
 package org.qosp.notes.ui.common
 
+import android.view.View
+import android.widget.FrameLayout
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import kotlinx.coroutines.launch
@@ -36,6 +38,18 @@ fun BaseFragment.showMoveToNotebookDialog(vararg notes: Note) {
                 findNavController().navigateSafely(R.id.fragment_manage_notebooks)
             }
             setPositiveButton(requireContext().getString(R.string.action_done)) { dialog, which -> }
+        }
+
+        dialog.show()
+    }
+}
+
+fun BaseFragment.showSearchFilterDialog(vararg notes: Note) {
+    lifecycleScope.launch {
+        val dialog = BaseDialog.build(requireContext()) {
+
+            setTitle(requireContext().getString(R.string.action_filter))
+            setPositiveButton(requireContext().getString(R.string.action_search)) { dialog, which -> }
         }
 
         dialog.show()

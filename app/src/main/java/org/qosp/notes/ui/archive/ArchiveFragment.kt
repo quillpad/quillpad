@@ -5,6 +5,7 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import androidx.appcompat.widget.Toolbar
+import androidx.navigation.NavDirections
 import androidx.navigation.fragment.FragmentNavigatorExtras
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.RecyclerView
@@ -42,6 +43,9 @@ class ArchiveFragment : AbstractNotesFragment(R.layout.fragment_archive) {
         get() = binding.layoutAppBar.toolbarSelection
     override val secondaryToolbarMenuRes: Int = R.menu.archive_selected_notes
 
+    override fun actionToTags(noteId: Long): NavDirections =
+        ArchiveFragmentDirections.actionArchiveToTags().setNoteId(noteId)
+
     @Deprecated("")
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         super.onCreateOptionsMenu(menu, inflater)
@@ -53,7 +57,9 @@ class ArchiveFragment : AbstractNotesFragment(R.layout.fragment_archive) {
     @Deprecated("")
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
-            R.id.action_search -> findNavController().navigateSafely(ArchiveFragmentDirections.actionArchiveToSearch())
+            R.id.action_search -> findNavController().navigateSafely(
+                ArchiveFragmentDirections.actionArchiveToSearch().setSearchArchivedOnly(true)
+            )
             R.id.action_show_hidden_notes -> toggleHiddenNotes()
             R.id.action_select_all -> selectAllNotes()
         }

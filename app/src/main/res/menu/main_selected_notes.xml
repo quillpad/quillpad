@@ -34,6 +34,10 @@
             android:title="@string/action_duplicate"
             app:showAsAction="never"/>
     <item
+            android:id="@+id/action_tags"
+            android:title="@string/nav_tags"
+            app:showAsAction="never"/>
+    <item
             android:id="@+id/action_export_selected"
             android:title="@string/action_export"
             app:showAsAction="never"/>

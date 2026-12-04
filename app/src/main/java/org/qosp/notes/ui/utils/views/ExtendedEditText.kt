@@ -3,17 +3,23 @@ package org.qosp.notes.ui.utils.views
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Parcelable
+import android.view.MotionEvent
+import android.view.View
 import android.text.Editable
 import android.text.TextWatcher
 import android.util.AttributeSet
 import androidx.appcompat.widget.AppCompatEditText
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.getSystemService
 import androidx.core.os.bundleOf
+import androidx.core.view.ViewCompat
 import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryOwner
 import kotlinx.parcelize.Parcelize
+import org.qosp.notes.R
 
 class ExtendedEditText : AppCompatEditText {
     constructor(context: Context) : super(context)
@@ -25,6 +31,9 @@ class ExtendedEditText : AppCompatEditText {
     private var registry: SavedStateRegistry? = null
     private var history = mutableListOf<TextChange>()
     private var historyIndex = 0
+    private var clearButtonDrawable: Drawable? = null
+    private var clearButtonTouching = false
+    private var clearButtonAccessibilityActionId = View.NO_ID
 
     private val textBeforeSelection get() = text?.substring(0 until selectionStart).orEmpty()
     val currentLineStartPos get() = textBeforeSelection.lastIndexOf("\n") + 1
@@ -34,6 +43,91 @@ class ExtendedEditText : AppCompatEditText {
 
     var isMarkdownEnabled: Boolean = false
     var onUndoRedoListener: OnCanUndoRedoListener? = null
+
+    fun enableClearButton() {
+        if (clearButtonDrawable != null) return
+
+        clearButtonDrawable = requireNotNull(AppCompatResources.getDrawable(context, R.drawable.ic_close))
+            .mutate()
+        val drawables = compoundDrawablesRelative
+        setCompoundDrawablesRelativeWithIntrinsicBounds(
+            drawables[0],
+            drawables[1],
+            clearButtonDrawable,
+            drawables[3],
+        )
+        updateClearButton()
+    }
+
+    override fun onTextChanged(text: CharSequence, start: Int, lengthBefore: Int, lengthAfter: Int) {
+        super.onTextChanged(text, start, lengthBefore, lengthAfter)
+        updateClearButton()
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (clearButtonTouching) {
+            when (event.actionMasked) {
+                MotionEvent.ACTION_UP -> {
+                    if (isClearButtonTouched(event.x)) text?.clear()
+                    clearButtonTouching = false
+                    return true
+                }
+                MotionEvent.ACTION_CANCEL -> {
+                    clearButtonTouching = false
+                    return true
+                }
+                else -> return true
+            }
+        }
+
+        if (
+            event.actionMasked == MotionEvent.ACTION_DOWN &&
+            clearButtonDrawable?.alpha?.let { it > 0 } == true &&
+            isClearButtonTouched(event.x)
+        ) {
+            clearButtonTouching = true
+            return true
+        }
+
+        return super.onTouchEvent(event)
+    }
+
+    private fun isClearButtonTouched(x: Float): Boolean {
+        val touchWidth = maxOf(
+            clearButtonDrawable?.intrinsicWidth?.plus(compoundDrawablePadding) ?: 0,
+            (48 * resources.displayMetrics.density).toInt(),
+        )
+        return if (layoutDirection == View.LAYOUT_DIRECTION_RTL) {
+            x <= paddingLeft + touchWidth
+        } else {
+            x >= width - paddingRight - touchWidth
+        }
+    }
+
+    private fun updateClearButton() {
+        val drawable = clearButtonDrawable ?: return
+        val hasText = !text.isNullOrEmpty()
+        drawable.alpha = if (hasText) 255 else 0
+
+        if (hasText && clearButtonAccessibilityActionId == View.NO_ID) {
+            clearButtonAccessibilityActionId = ViewCompat.addAccessibilityAction(
+                this,
+                context.getString(R.string.search_clear_tag_search),
+            ) { _, _ ->
+                if (text.isNullOrEmpty()) {
+                    false
+                } else {
+                    text?.clear()
+                    true
+                }
+            }
+        } else if (!hasText && clearButtonAccessibilityActionId != View.NO_ID) {
+            ViewCompat.removeAccessibilityAction(this, clearButtonAccessibilityActionId)
+            clearButtonAccessibilityActionId = View.NO_ID
+        }
+
+        invalidate()
+    }
 
     // With a regular EditText, users can paste rich text inside which may look out of place.
     // This function prevents that from happening by changing the clip board

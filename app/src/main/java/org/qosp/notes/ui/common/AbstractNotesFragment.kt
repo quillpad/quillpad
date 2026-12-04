@@ -59,6 +59,7 @@ abstract class AbstractNotesFragment(@LayoutRes resId: Int) : BaseFragment(resId
     abstract val swipeRefreshLayout: SwipeRefreshLayout
 
     open fun actionToTags(noteId: Long): NavDirections? = null
+    open fun actionToTags(noteIds: LongArray): NavDirections? = null
 
     open val isSelectionEnabled = true
     open val appBarLayout: AppBarLayout? = null
@@ -373,6 +374,11 @@ abstract class AbstractNotesFragment(@LayoutRes resId: Int) : BaseFragment(resId
                 R.id.action_export_selected -> {
                     activityModel.notesToBackup = selectedNotes.toSet()
                     exportNotesLauncher.launch(null)
+                }
+                R.id.action_tags -> {
+                    actionToTags(selectedNotes.map { it.id }.toLongArray())?.let {
+                        findNavController().navigateSafely(it)
+                    }
                 }
                 R.id.action_select_all -> {
                     selectAllNotes()

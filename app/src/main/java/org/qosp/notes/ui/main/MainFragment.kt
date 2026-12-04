@@ -151,6 +151,9 @@ open class MainFragment : AbstractNotesFragment(R.layout.fragment_main) {
     override fun actionToTags(noteId: Long): NavDirections =
         MainFragmentDirections.actionMainToTags().setNoteId(noteId)
 
+    override fun actionToTags(noteIds: LongArray): NavDirections =
+        MainFragmentDirections.actionMainToTags().setSelectedNoteIds(noteIds)
+
     override fun onNoteClick(noteId: Long, position: Int, viewBinding: LayoutNoteBinding) {
         goToEditor(noteId, sharedElement = viewBinding.root, fromPosition = position)
     }

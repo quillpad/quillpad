@@ -244,6 +244,41 @@
     <!-- Search -->
     <string name="search_hint">Search…</string>
     <string name="action_search">Search</string>
+    <string name="action_filter">Filter</string>
+    <string name="action_filter_applied">Filter (applied)</string>
+    <string name="search_filter_set_all">Set all to</string>
+    <string name="search_filter_reset">Reset</string>
+    <string name="search_filter_tags">Tags</string>
+    <string name="search_filter_status">Status</string>
+    <string name="search_filter_normal">Normal</string>
+    <string name="search_filter_archived">Archived</string>
+    <string name="search_filter_deleted">Deleted</string>
+    <string name="search_filter_type">Type</string>
+    <string name="search_filter_note_type">Note type</string>
+    <string name="search_filter_type_list">List</string>
+    <string name="search_filter_type_note">Note</string>
+    <string name="search_filter_type_any">Any</string>
+    <string name="search_filter_search_in">Fields</string>
+    <string name="search_filter_attachment_names">Attachments</string>
+    <string name="search_filter_note_titles">Titles</string>
+    <string name="search_filter_note_content">Content</string>
+    <string name="search_filter_notebooks">Notebooks</string>
+    <string name="search_filter_no_notebook">No notebook</string>
+    <string name="search_clear_tag_search">Clear tag search</string>
+    <string name="action_group_applied_tags">Group applied tags</string>
+    <string name="tags_group_applied">Applied</string>
+    <string name="tags_group_applied_to_some">Applied to some</string>
+    <string name="tags_group_unapplied">Unapplied</string>
+    <string-array name="search_tag_filter_modes">
+        <item>@string/search_filter_allow</item>
+        <item>@string/search_filter_include</item>
+        <item>@string/search_filter_require</item>
+        <item>@string/search_filter_exclude</item>
+    </string-array>
+    <string name="search_filter_allow">Allow</string>
+    <string name="search_filter_include">Include</string>
+    <string name="search_filter_require">Require</string>
+    <string name="search_filter_exclude">Exclude</string>
     <string name="indicator_search_empty">Search results will be displayed here.</string>
     <string name="indicator_no_results_found">No results found.</string>
 
@@ -354,6 +389,19 @@
     <plurals name="selected_tags">
         <item quantity="one">Selected %d tag</item>
         <item quantity="other">Selected %d tags</item>
+    </plurals>
+    <string name="delete_confirmation_message">This cannot be undone.</string>
+    <plurals name="delete_tags_confirmation_title">
+        <item quantity="one">Delete tag?</item>
+        <item quantity="other">Delete tags?</item>
+    </plurals>
+    <plurals name="delete_notebooks_confirmation_title">
+        <item quantity="one">Delete notebook?</item>
+        <item quantity="other">Delete notebooks?</item>
+    </plurals>
+    <plurals name="note_count">
+        <item quantity="one">%d visible note</item>
+        <item quantity="other">%d visible notes</item>
     </plurals>
     <string name="preferences_cloud_service_files">File Storage</string>
     <string name="error_report_email" translatable="false">sixface@msn.com</string>

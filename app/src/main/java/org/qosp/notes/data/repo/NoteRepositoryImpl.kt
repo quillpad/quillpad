@@ -285,6 +285,10 @@ class NoteRepositoryImpl(
         return noteDao.getByNotebook(notebookId, sortMethod)
     }
 
+    override suspend fun getNoteCountByNotebookId(notebookId: Long, showHiddenNotes: Boolean): Int {
+        return noteDao.getNoteCountByNotebookId(notebookId, showHiddenNotes)
+    }
+
     override fun getNonRemoteNotes(provider: CloudService, sortMethod: SortMethod): Flow<List<Note>> {
         return noteDao.getNonRemoteNotes(sortMethod, provider)
     }

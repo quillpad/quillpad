@@ -31,7 +31,19 @@ class NotebookFragment : MainFragment() {
             .setNewNoteNotebookId(notebookId.takeUnless { it == R.id.nav_default_notebook.toLong() } ?: 0L)
 
     override fun actionToSearch(searchQuery: String) =
-        NotebookFragmentDirections.actionNotebookToSearch().setSearchQuery(searchQuery)
+        NotebookFragmentDirections.actionNotebookToSearch()
+            .setSearchQuery(searchQuery)
+            .setSearchNotebookId(
+                notebookId
+                    ?.let { if (it == R.id.nav_default_notebook.toLong()) 0L else it }
+                    ?: -1L
+            )
+
+    override fun actionToTags(noteId: Long): NavDirections =
+        NotebookFragmentDirections.actionNotebookToTags().setNoteId(noteId)
+
+    override fun actionToTags(noteIds: LongArray): NavDirections =
+        NotebookFragmentDirections.actionNotebookToTags().setSelectedNoteIds(noteIds)
 
     override fun onResume() {
         super.onResume()

@@ -32,9 +32,26 @@
             android:layout_marginStart="16dp"/>
 
     <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/text_tag_group_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:textAppearance="@style/TextAppearance.MaterialComponents.Body1"
+            android:textColor="?attr/colorOnSurface"
+            android:visibility="gone"
+            app:drawableEndCompat="@drawable/ic_down"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"/>
+
+    <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/text_view_tag_name"
             android:textAppearance="@style/TextAppearance.MaterialComponents.Body1"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_marginStart="72dp"
             android:layout_marginEnd="16dp"
             android:layout_marginVertical="16dp"
