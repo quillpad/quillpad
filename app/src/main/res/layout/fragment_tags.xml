@@ -13,12 +13,25 @@
             app:layout_constraintTop_toTopOf="parent"
             layout="@layout/layout_appbar"/>
 
+    <org.qosp.notes.ui.utils.views.ExtendedEditText
+            android:id="@+id/edit_text_tag_search"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
+            android:hint="@string/search_hint"
+            android:inputType="text"
+            android:singleLine="true"
+            android:visibility="gone"
+            app:layout_constraintTop_toBottomOf="@id/layout_app_bar"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"/>
+
     <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recycler_tags"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_marginTop="?attr/actionBarSize"
-            app:layout_constraintTop_toTopOf="parent"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:layout_constraintTop_toBottomOf="@id/edit_text_tag_search"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"/>
@@ -42,6 +55,7 @@
                 app:srcCompat="@drawable/ic_tag"/>
 
         <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/indicator_tags_empty_text"
                 android:text="@string/indicator_tags_empty"
                 android:gravity="center"
                 android:layout_width="match_parent"
@@ -49,5 +63,3 @@
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
-
-

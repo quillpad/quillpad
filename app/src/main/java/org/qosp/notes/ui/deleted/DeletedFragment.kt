@@ -58,7 +58,9 @@ class DeletedFragment : AbstractNotesFragment(R.layout.fragment_deleted) {
             R.id.action_empty_bin -> showEmptyBinDialog()
             R.id.action_show_hidden_notes -> toggleHiddenNotes()
             R.id.action_select_all -> selectAllNotes()
-            R.id.action_search -> findNavController().navigateSafely(DeletedFragmentDirections.actionDeletedToSearch())
+            R.id.action_search -> findNavController().navigateSafely(
+                DeletedFragmentDirections.actionDeletedToSearch().setSearchDeletedOnly(true)
+            )
         }
         return super.onOptionsItemSelected(item)
     }

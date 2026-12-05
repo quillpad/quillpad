@@ -941,6 +941,17 @@ class EditorFragment : BaseFragment(R.layout.fragment_editor) {
                 containerTags.addView(
                     TextView(ContextThemeWrapper(requireContext(), R.style.TagChip)).apply {
                         text = "# ${tag.name}"
+                        setOnClickListener {
+                            if (model.inEditMode) {
+                                findNavController().navigateSafely(
+                                    EditorFragmentDirections.actionEditorToTags().setNoteId(data.note.id)
+                                )
+                            } else {
+                                findNavController().navigateSafely(
+                                    EditorFragmentDirections.actionEditorToSearch().setTagId(tag.id)
+                                )
+                            }
+                        }
                     }
                 )
             }

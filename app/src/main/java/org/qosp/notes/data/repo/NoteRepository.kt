@@ -25,6 +25,7 @@ interface NoteRepository {
     fun getNonDeletedOrArchived(sortMethod: SortMethod = defaultOf()): Flow<List<Note>>
     fun getAll(sortMethod: SortMethod = defaultOf()): Flow<List<Note>>
     fun getByNotebook(notebookId: Long, sortMethod: SortMethod = defaultOf()): Flow<List<Note>>
+    suspend fun getNoteCountByNotebookId(notebookId: Long, showHiddenNotes: Boolean): Int
     fun getNonRemoteNotes(provider: CloudService, sortMethod: SortMethod = defaultOf()): Flow<List<Note>>
     fun getNotesWithoutNotebook(sortMethod: SortMethod = defaultOf()): Flow<List<Note>>
     suspend fun getNotesByCloudService(provider: CloudService): Map<IdMapping, Note?>

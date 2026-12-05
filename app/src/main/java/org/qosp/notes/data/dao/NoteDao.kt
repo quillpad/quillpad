@@ -170,6 +170,15 @@ interface NoteDao {
         )
     }
 
+    @Query(
+        """
+        SELECT COUNT(*) FROM notes
+        WHERE isArchived = 0 AND isDeleted = 0 AND notebookId = :notebookId
+        AND (:showHiddenNotes OR isHidden = 0)
+        """
+    )
+    suspend fun getNoteCountByNotebookId(notebookId: Long, showHiddenNotes: Boolean): Int
+
     private fun getOrderByMethod(sortMethod: SortMethod): Pair<String, String> {
         val column = when (sortMethod) {
             TITLE_ASC, TITLE_DESC -> "title"

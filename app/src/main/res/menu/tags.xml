@@ -3,6 +3,12 @@
       xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
+            android:id="@+id/action_search_tags"
+            android:title="@string/action_search"
+            android:icon="@drawable/ic_search"
+            app:showAsAction="always"/>
+
+    <item
         android:title="@string/preferences_sort_method"
         android:icon="@drawable/ic_sort"
         app:showAsAction="ifRoom">
@@ -21,6 +27,10 @@
                     android:id="@+id/action_sort_tags_created_desc"
                     android:title="@string/preferences_sort_method_created_desc"/>
             </group>
+            <item
+                android:id="@+id/action_group_tags_by_applied"
+                android:title="@string/action_group_applied_tags"
+                android:checkable="true"/>
         </menu>
     </item>
 

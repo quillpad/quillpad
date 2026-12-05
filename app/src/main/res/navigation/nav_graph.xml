@@ -16,6 +16,10 @@
         <action
                 android:id="@+id/action_main_to_search"
                 app:destination="@id/fragment_search"/>
+        <action
+            android:id="@+id/action_main_to_tags"
+            app:destination="@id/fragment_tags"
+            app:popUpTo="@id/fragment_main" />
     </fragment>
 
     <fragment
@@ -28,6 +32,9 @@
         <action
                 android:id="@+id/action_archive_to_search"
                 app:destination="@id/fragment_search"/>
+        <action
+                android:id="@+id/action_archive_to_tags"
+                app:destination="@id/fragment_tags"/>
     </fragment>
 
     <fragment
@@ -53,6 +60,10 @@
         <action
                 android:id="@+id/action_notebook_to_search"
                 app:destination="@id/fragment_search"/>
+        <action
+                android:id="@+id/action_notebook_to_tags"
+                app:destination="@id/fragment_tags"
+                app:popUpTo="@id/fragment_notebook" />
         <argument
                 android:name="notebookId"
                 app:argType="long"
@@ -73,6 +84,9 @@
         <action
                 android:id="@+id/actionEditorToTags"
                 app:destination="@id/fragment_tags"/>
+        <action
+                android:id="@+id/actionEditorToSearch"
+                app:destination="@id/fragment_search"/>
         <argument
                 android:name="transitionName"
                 app:argType="string"/>
@@ -109,6 +123,11 @@
                 android:name="noteId"
                 android:defaultValue="0L"
                 app:argType="long"/>
+        <argument
+                android:name="selectedNoteIds"
+                app:argType="long[]"
+                app:nullable="true"
+                android:defaultValue="@null"/>
     </fragment>
 
     <fragment
@@ -137,9 +156,29 @@
                 android:name="searchQuery"
                 android:defaultValue=""
                 app:argType="string"/>
+        <argument
+                android:name="tagId"
+                android:defaultValue="-1L"
+                app:argType="long"/>
+        <argument
+                android:name="searchArchivedOnly"
+                android:defaultValue="false"
+                app:argType="boolean"/>
+        <argument
+                android:name="searchDeletedOnly"
+                android:defaultValue="false"
+                app:argType="boolean"/>
+        <argument
+                android:name="searchNotebookId"
+                android:defaultValue="-1L"
+                app:argType="long"/>
         <action
                 android:id="@+id/action_search_to_editor"
                 app:destination="@id/fragment_editor"/>
+        <action
+            android:id="@+id/action_search_to_tags"
+            app:destination="@id/fragment_tags"
+            app:popUpTo="@id/fragment_search" />
     </fragment>
 
     <fragment

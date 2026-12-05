@@ -9,6 +9,7 @@ import org.qosp.notes.ui.tags.TagData
 
 class TagsRecyclerAdapter(
     private val noteId: Long? = null,
+    private val showCheckBox: Boolean = false,
     var listener: TagsRecyclerListener?,
 ) :
     ExtendedListAdapter<TagData, TagsViewHolder>(DiffCallback()) {
@@ -16,7 +17,7 @@ class TagsRecyclerAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TagsViewHolder {
         val binding: LayoutTagBinding =
             LayoutTagBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-        return TagsViewHolder(parent.context, binding, listener, noteId)
+        return TagsViewHolder(parent.context, binding, listener, noteId, showCheckBox)
     }
 
     override fun onBindViewHolder(holder: TagsViewHolder, position: Int, payloads: MutableList<Any>) {
@@ -34,17 +35,32 @@ class TagsRecyclerAdapter(
 
     override fun getItemId(position: Int) = getItem(position).tag.id
 
+    override fun getSelectedItems(): List<TagData> =
+        super.getSelectedItems().filterNot { it.isGroupHeader }
+
+    fun selectAllTags() {
+        currentList.filterNot { it.isGroupHeader }
+            .filterNot { it.tag.id in selectedItemIds }
+            .forEach { toggleSelectionForItem(it.tag.id) }
+    }
+
     private class DiffCallback : DiffUtil.ItemCallback<TagData>() {
         override fun areItemsTheSame(oldItem: TagData, newItem: TagData): Boolean {
             return oldItem.tag.id == newItem.tag.id
         }
 
         override fun areContentsTheSame(oldItem: TagData, newItem: TagData): Boolean {
-            return oldItem.tag == newItem.tag
+            return oldItem == newItem
         }
 
         override fun getChangePayload(oldItem: TagData, newItem: TagData): Payload? {
-            return if (oldItem.tag.name != newItem.tag.name) Payload.NameChanged else null
+            return if (!oldItem.isGroupHeader && !newItem.isGroupHeader &&
+                oldItem.tag.name != newItem.tag.name
+            ) {
+                Payload.NameChanged
+            } else {
+                null
+            }
         }
     }
 
