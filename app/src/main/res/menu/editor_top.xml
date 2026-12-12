@@ -114,6 +114,10 @@
             android:title="@string/action_export"
             app:showAsAction="never"/>
     <item
+            android:id="@+id/action_export_note_markdown"
+            android:title="@string/action_export_markdown"
+            app:showAsAction="never"/>
+    <item
             android:id="@+id/action_share"
             android:title="@string/action_share"
             app:showAsAction="never"/>

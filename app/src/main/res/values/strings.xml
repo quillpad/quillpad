@@ -167,6 +167,7 @@
     <string name="action_show_hidden_notes">Show hidden notes</string>
     <string name="action_unarchive">Unarchive</string>
     <string name="action_export">Export</string>
+    <string name="action_export_markdown">Export as Markdown (.md)</string>
     <string name="action_hide">Hide</string>
     <string name="action_show">Show</string>
     <string name="action_archive">Archive</string>
@@ -277,6 +278,8 @@
     <string name="indicator_moved_notes_to_bin">Moved notes to bin</string>
     <string name="indicator_moved_note_to_bin">Moved note to bin</string>
     <string name="indicator_empty_note_discarded">Empty note discarded</string>
+    <string name="indicator_note_exported">Note exported</string>
+    <string name="message_note_export_failed">Could not export the note</string>
     <string name="action_insert_link">Insert link</string>
     <string name="action_insert">Insert</string>
     <string name="action_insert_table">Insert table</string>

@@ -423,6 +423,10 @@ class EditorFragment : BaseFragment(R.layout.fragment_editor) {
                     exportNotesLauncher.launch(null)
                 }
 
+                R.id.action_export_note_markdown -> {
+                    exportNoteAsMarkdown(note)
+                }
+
                 R.id.action_share -> {
                     shareNote(requireContext(), note)
                 }

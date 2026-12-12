@@ -63,9 +63,12 @@ class ActivityViewModel(
 
     var showHiddenNotes: Boolean = false
     var notesToBackup: Set<Note>? = null
+    var noteToExportAsMarkdown: Long? = null
     var tempPhotoUri: Uri? = null
 
     fun syncAsync(): Deferred<BaseResult> = syncScope.async { noteRepository.syncNotes() }
+
+    suspend fun getNote(noteId: Long): Note? = noteRepository.getById(noteId).first()
 
     fun discardEmptyNotesAsync() = viewModelScope.async(Dispatchers.IO) { noteRepository.discardEmptyNotes() }
 

@@ -512,6 +512,9 @@ abstract class AbstractNotesFragment(@LayoutRes resId: Int) : BaseFragment(resId
                 activityModel.notesToBackup = setOf(note)
                 exportNotesLauncher.launch(null)
             }
+            action(R.string.action_export_markdown, R.drawable.ic_export_note) {
+                exportNoteAsMarkdown(note)
+            }
             action(R.string.action_share, R.drawable.ic_share) {
                 shareNote(requireContext(), note)
             }
