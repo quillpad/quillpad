@@ -313,6 +313,8 @@
     <string name="indicator_connecting">Connecting…</string>
     <string name="message_something_went_wrong">Something went wrong.</string>
     <string name="message_server_connection_failed">Could not connect to the server. Please check the server address and your network connection.</string>
+    <string name="message_server_connection_failed_detail">%1$s\n\nDetails: %2$s</string>
+    <string name="message_local_network_permission_denied">Android blocked Quillpad from reaching devices on your local network. Allow the \"Nearby devices\" permission for Quillpad in the system app settings and try again.</string>
     <string name="message_invalid_credentials">Could not authenticate with server due to invalid credentials.</string>
     <string
         name="message_certificates_invalid">Certificate error. Please enable \"Trust self-signed certificate\" to continue..

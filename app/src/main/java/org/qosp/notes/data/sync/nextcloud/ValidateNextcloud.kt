@@ -38,7 +38,7 @@ class ValidateNextcloud(private val apiProvider: NextcloudAPIProvider) {
                     }
                 }
 
-                is IOException -> BackendValidationResult.ConnectionError.also {
+                is IOException -> BackendValidationResult.ConnectionError(describe(exception)).also {
                     // Network problems are not actionable crashes, so no report is sent
                     Log.w("ValidateNextcloud", "Could not connect to server", exception)
                 }
@@ -49,6 +49,12 @@ class ValidateNextcloud(private val apiProvider: NextcloudAPIProvider) {
                 }
             }
         }
+    }
+
+    private fun describe(exception: Throwable): String {
+        val cause = generateSequence(exception) { it.cause }.last()
+        val message = cause.message ?: exception.message
+        return listOfNotNull(cause.javaClass.simpleName, message).joinToString(": ")
     }
 
     companion object {
@@ -62,6 +68,7 @@ sealed class BackendValidationResult {
     object Incompatible : BackendValidationResult()
     object CertificateError : BackendValidationResult()
     object NotesNotInstalled : BackendValidationResult()
-    object ConnectionError : BackendValidationResult()
+    /** [detail] is the underlying exception type and message, shown to help diagnose the failure. */
+    data class ConnectionError(val detail: String? = null) : BackendValidationResult()
     object UnexpectedError : BackendValidationResult()
 }

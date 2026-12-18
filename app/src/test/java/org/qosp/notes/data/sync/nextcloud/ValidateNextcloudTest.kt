@@ -96,8 +96,23 @@ class ValidateNextcloudTest {
 
     @Test
     fun `network errors are reported as connection errors`() = runTest {
-        assertEquals(BackendValidationResult.ConnectionError, resultFor(SocketTimeoutException("timeout")))
-        assertEquals(BackendValidationResult.ConnectionError, resultFor(IOException("unreachable")))
+        assertEquals(
+            BackendValidationResult.ConnectionError("SocketTimeoutException: timeout"),
+            resultFor(SocketTimeoutException("timeout")),
+        )
+        assertEquals(
+            BackendValidationResult.ConnectionError("IOException: unreachable"),
+            resultFor(IOException("unreachable")),
+        )
+    }
+
+    @Test
+    fun `connection errors report the root cause`() = runTest {
+        val error = IOException("wrapper", java.net.ConnectException("EPERM (Operation not permitted)"))
+        assertEquals(
+            BackendValidationResult.ConnectionError("ConnectException: EPERM (Operation not permitted)"),
+            resultFor(error),
+        )
     }
 
     @Test
