@@ -20,8 +20,8 @@ android {
         applicationId = "io.github.quillpad"
         minSdk = 24
         targetSdk = 37
-        versionCode = 59
-        versionName = "1.5.16"
+        versionCode = 60
+        versionName = "1.5.17"
 
         testInstrumentationRunner = "org.qosp.notes.TestRunner"
 
