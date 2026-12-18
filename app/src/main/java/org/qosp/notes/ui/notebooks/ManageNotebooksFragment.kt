@@ -5,12 +5,18 @@ import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.addCallback
 import androidx.appcompat.widget.Toolbar
+import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.os.bundleOf
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import kotlinx.coroutines.launch
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.qosp.notes.R
 import org.qosp.notes.data.model.Notebook
@@ -19,14 +25,19 @@ import org.qosp.notes.preferences.SortNavdrawerNotebooksMethod.CREATION_ASC
 import org.qosp.notes.preferences.SortNavdrawerNotebooksMethod.CREATION_DESC
 import org.qosp.notes.preferences.SortNavdrawerNotebooksMethod.TITLE_ASC
 import org.qosp.notes.preferences.SortNavdrawerNotebooksMethod.TITLE_DESC
+import org.qosp.notes.ui.common.BaseDialog
 import org.qosp.notes.ui.common.BaseFragment
 import org.qosp.notes.ui.common.recycler.onBackPressedHandler
 import org.qosp.notes.ui.notebooks.dialog.EditNotebookDialog
 import org.qosp.notes.ui.notebooks.recycler.NotebooksRecyclerAdapter
 import org.qosp.notes.ui.notebooks.recycler.NotebooksRecyclerListener
 import org.qosp.notes.ui.utils.collect
+import org.qosp.notes.ui.utils.getDrawableCompat
+import org.qosp.notes.ui.utils.hideKeyboard
 import org.qosp.notes.ui.utils.liftAppBarOnScroll
 import org.qosp.notes.ui.utils.navigateSafely
+import org.qosp.notes.ui.utils.resolveAttribute
+import org.qosp.notes.ui.utils.showKeyboard
 import org.qosp.notes.ui.utils.viewBinding
 import org.qosp.notes.ui.utils.views.BottomSheet
 
@@ -37,6 +48,8 @@ class ManageNotebooksFragment : BaseFragment(R.layout.fragment_manage_notebooks)
 
     private val model: ManageNotebooksViewModel by viewModel()
     private lateinit var adapter: NotebooksRecyclerAdapter
+    private var allNotebooks: List<Notebook> = emptyList()
+    private var hideSearchOnBack: OnBackPressedCallback? = null
 
     override val toolbar: Toolbar
         get() = binding.layoutAppBar.toolbar
@@ -48,6 +61,20 @@ class ManageNotebooksFragment : BaseFragment(R.layout.fragment_manage_notebooks)
 
         setupRecyclerView()
 
+        hideSearchOnBack = requireActivity().onBackPressedDispatcher.addCallback(
+            viewLifecycleOwner,
+            enabled = false
+        ) {
+            hideNotebookSearch()
+        }
+
+        binding.editTextNotebookSearch.enableClearButton()
+        binding.editTextNotebookSearch.doAfterTextChanged {
+            updateSearchBackCallback()
+            submitFilteredNotebooks()
+        }
+        updateSearchBackCallback()
+
         enlistNotebooks()
 
         binding.layoutAppBar.toolbarSelection.apply {
@@ -55,7 +82,7 @@ class ManageNotebooksFragment : BaseFragment(R.layout.fragment_manage_notebooks)
             setNavigationOnClickListener { onBackPressedHandler(adapter) }
             setOnMenuItemClickListener {
                 when (it.itemId) {
-                    R.id.action_delete_selected -> model.deleteNotebooks(*adapter.getSelectedItems().toTypedArray())
+                    R.id.action_delete_selected -> confirmDeleteNotebooks(adapter.getSelectedItems())
                     R.id.action_select_all -> adapter.selectAll()
                 }
                 true
@@ -68,10 +95,16 @@ class ManageNotebooksFragment : BaseFragment(R.layout.fragment_manage_notebooks)
         inflater.inflate(R.menu.manage_notebooks, menu)
         mainMenu = menu
         selectSortMethodItem()
+        updateSearchMenuItem(binding.editTextNotebookSearch.isVisible)
     }
 
     @Deprecated("Deprecated in Java")
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId == R.id.action_search_notebooks) {
+            toggleNotebookSearch()
+            return true
+        }
+
         when (item.itemId) {
             R.id.action_create_notebook -> EditNotebookDialog.build(null).show(childFragmentManager, null)
             R.id.action_sort_navdrawer_notebook_created_asc -> activityModel.setSortNavdrawerNotebooksMethod(
@@ -92,7 +125,52 @@ class ManageNotebooksFragment : BaseFragment(R.layout.fragment_manage_notebooks)
 
     override fun onDestroyView() {
         adapter.listener = null
+        hideSearchOnBack = null
+        mainMenu = null
         super.onDestroyView()
+    }
+
+    private fun toggleNotebookSearch() {
+        if (binding.editTextNotebookSearch.isVisible) {
+            hideNotebookSearch()
+        } else {
+            binding.editTextNotebookSearch.apply {
+                isVisible = true
+                requestFocus()
+                selectAll()
+                showKeyboard()
+            }
+            updateSearchBackCallback()
+            updateSearchMenuItem(true)
+        }
+    }
+
+    private fun hideNotebookSearch() {
+        binding.editTextNotebookSearch.apply {
+            hideKeyboard()
+            text?.clear()
+            clearFocus()
+            isVisible = false
+        }
+        hideSearchOnBack?.isEnabled = false
+        updateSearchMenuItem(false)
+    }
+
+    private fun updateSearchMenuItem(isOpen: Boolean) {
+        val item = mainMenu?.findItem(R.id.action_search_notebooks) ?: return
+        val icon = requireContext().getDrawableCompat(R.drawable.ic_search)?.mutate()
+        if (isOpen) {
+            icon?.let { drawable ->
+                requireContext().resolveAttribute(R.attr.colorPrimary)?.let { color ->
+                    DrawableCompat.setTint(drawable, color)
+                }
+            }
+        }
+        item.icon = icon
+    }
+
+    private fun updateSearchBackCallback() {
+        hideSearchOnBack?.isEnabled = binding.editTextNotebookSearch.isVisible
     }
 
     private fun setupRecyclerView() {
@@ -120,15 +198,30 @@ class ManageNotebooksFragment : BaseFragment(R.layout.fragment_manage_notebooks)
 
                     val notebook = adapter.getItemAtPosition(position)
 
-                    BottomSheet.show(notebook.name, parentFragmentManager) {
-                        action(R.string.action_rename_notebook, R.drawable.ic_pencil) {
-                            EditNotebookDialog.build(notebook).show(parentFragmentManager, null)
-                        }
-                        action(R.string.action_delete, R.drawable.ic_bin) {
-                            model.deleteNotebooks(notebook)
-                        }
-                        action(R.string.action_select_more, R.drawable.ic_select_more) {
-                            adapter.toggleSelectionForItem(notebook.id)
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        val noteCount = model.getNoteCountByNotebookId(
+                            notebook.id,
+                            activityModel.showHiddenNotes,
+                        )
+                        val noteCountText = resources.getQuantityString(
+                            R.plurals.note_count,
+                            noteCount,
+                            noteCount,
+                        )
+                        BottomSheet.show(
+                            notebook.name,
+                            parentFragmentManager,
+                            subtitle = noteCountText,
+                        ) {
+                            action(R.string.action_rename_notebook, R.drawable.ic_pencil) {
+                                EditNotebookDialog.build(notebook).show(parentFragmentManager, null)
+                            }
+                            action(R.string.action_delete, R.drawable.ic_bin) {
+                                confirmDeleteNotebooks(listOf(notebook))
+                            }
+                            action(R.string.action_select_more, R.drawable.ic_select_more) {
+                                adapter.toggleSelectionForItem(notebook.id)
+                            }
                         }
                     }
 
@@ -169,7 +262,7 @@ class ManageNotebooksFragment : BaseFragment(R.layout.fragment_manage_notebooks)
 
         activityModel.notebooks.collect(viewLifecycleOwner) { (_, notebooks) ->
             // Apply sorting to the list of notebooks.
-            val sortedNotebooks: List<Notebook> = when (sort) {
+            allNotebooks = when (sort) {
                 TITLE_ASC.name -> notebooks.sortedBy { it.name }
                 TITLE_DESC.name -> notebooks.sortedByDescending { it.name }
                 CREATION_ASC.name -> notebooks.sortedBy { it.id }
@@ -177,9 +270,24 @@ class ManageNotebooksFragment : BaseFragment(R.layout.fragment_manage_notebooks)
                 else -> notebooks.sortedBy { it.name }
             }
 
-            // Displaying the sorted list of notebooks in the view.
-            adapter.submitList(sortedNotebooks)
+            submitFilteredNotebooks()
         }
+    }
+
+    private fun submitFilteredNotebooks() {
+        val query = binding.editTextNotebookSearch.text?.toString()?.trim().orEmpty()
+        val filteredNotebooks = allNotebooks.filter {
+            it.name.contains(query, ignoreCase = true)
+        }
+
+        binding.indicatorNotebooksEmptyText.setText(
+            if (query.isNotEmpty() && filteredNotebooks.isEmpty()) {
+                R.string.indicator_no_results_found
+            } else {
+                R.string.indicator_notebook_empty
+            }
+        )
+        adapter.submitList(filteredNotebooks)
     }
 
     private fun selectSortMethodItem() {
@@ -192,5 +300,18 @@ class ManageNotebooksFragment : BaseFragment(R.layout.fragment_manage_notebooks)
                 else -> R.id.action_sort_navdrawer_notebook_name_asc
             }
         )?.isChecked = true
+    }
+
+    private fun confirmDeleteNotebooks(notebooks: List<Notebook>) {
+        if (notebooks.isEmpty()) return
+
+        BaseDialog.build(requireContext()) {
+            setTitle(resources.getQuantityString(R.plurals.delete_notebooks_confirmation_title, notebooks.size))
+            setMessage(R.string.delete_confirmation_message)
+            setPositiveButton(R.string.action_delete) { _, _ ->
+                model.deleteNotebooks(*notebooks.toTypedArray())
+            }
+            setNegativeButton(R.string.action_cancel, null)
+        }.show()
     }
 }

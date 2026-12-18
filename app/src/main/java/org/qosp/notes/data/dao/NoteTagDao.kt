@@ -31,6 +31,16 @@ interface NoteTagDao {
 
     @Query(
         """
+        SELECT COUNT(*) FROM note_tags
+        INNER JOIN notes ON notes.id = note_tags.noteId
+        WHERE note_tags.tagId = :tagId
+        AND (:showHiddenNotes OR notes.isHidden = 0)
+        """
+    )
+    suspend fun getNoteCountByTagId(tagId: Long, showHiddenNotes: Boolean): Int
+
+    @Query(
+        """
         INSERT INTO note_tags (tagId, noteId)
         SELECT tagId, :toNoteId FROM note_tags WHERE noteId = :fromNoteId
         """

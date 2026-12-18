@@ -4,6 +4,12 @@
         xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
+            android:id="@+id/action_search_notebooks"
+            android:title="@string/action_search"
+            android:icon="@drawable/ic_search"
+            app:showAsAction="always"/>
+
+    <item
         android:title="@string/preferences_sort_method"
         android:icon="@drawable/ic_sort"
         app:showAsAction="ifRoom">

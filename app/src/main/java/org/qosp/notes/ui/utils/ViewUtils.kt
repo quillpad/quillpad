@@ -19,9 +19,9 @@ fun Int.dp(context: Context): Int {
     return (context.resources.displayMetrics.density * this).toInt()
 }
 
-fun View.requestFocusAndKeyboard() {
+fun View.requestFocusAndKeyboard(moveCaretToEnd: Boolean = true) {
     postDelayed(100) {
-        if (this is ExtendedEditText) {
+        if (this is ExtendedEditText && moveCaretToEnd) {
             requestFocusAndMoveCaret()
         } else {
             requestFocus()

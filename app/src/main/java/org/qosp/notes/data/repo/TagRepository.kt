@@ -28,6 +28,10 @@ class TagRepository(
         return noteTagDao.getByNoteId(noteId)
     }
 
+    suspend fun getNoteCountByTagId(tagId: Long, showHiddenNotes: Boolean): Int {
+        return noteTagDao.getNoteCountByTagId(tagId, showHiddenNotes)
+    }
+
     fun getByName(name: String): Flow<Tag?> {
         return tagDao.getByName(name)
     }

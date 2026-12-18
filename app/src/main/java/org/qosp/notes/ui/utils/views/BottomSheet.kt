@@ -29,6 +29,7 @@ class BottomSheet : BottomSheetDialogFragment() {
         arguments?.get(MENU_ACTIONS) as? Set<Action>
     }
     private val header: String? by lazy { arguments?.getString(MENU_HEADER) }
+    private val subtitle: String? by lazy { arguments?.getString(MENU_SUBTITLE) }
     private val showPlaceHolderText by lazy { arguments?.getBoolean(SHOW_PLACEHOLDER) }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -58,6 +59,15 @@ class BottomSheet : BottomSheetDialogFragment() {
                             )
                         }
                     )
+
+                    subtitle?.let {
+                        addView(
+                            AppCompatTextView(ContextThemeWrapper(context, R.style.BottomSheetSubtitle)).apply {
+                                layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
+                                text = it
+                            }
+                        )
+                    }
 
                     actions?.forEach { action ->
                         addView(
@@ -123,6 +133,7 @@ class BottomSheet : BottomSheetDialogFragment() {
 
     companion object {
         const val MENU_HEADER = "SHEET_HEADER"
+        const val MENU_SUBTITLE = "SHEET_SUBTITLE"
         const val MENU_ACTIONS = "SHEET_ACTIONS"
         const val SHOW_PLACEHOLDER = "SHOW_PLACEHOLDER"
 
@@ -130,6 +141,7 @@ class BottomSheet : BottomSheetDialogFragment() {
             header: String?,
             fragmentManager: FragmentManager,
             showPlaceHolderText: Boolean = true,
+            subtitle: String? = null,
             itemBuilder: (Builder.() -> Unit)?
         ) {
             val builder = Builder()
@@ -137,6 +149,7 @@ class BottomSheet : BottomSheetDialogFragment() {
             BottomSheet().apply {
                 arguments = bundleOf(
                     MENU_HEADER to header,
+                    MENU_SUBTITLE to subtitle,
                     MENU_ACTIONS to builder.items,
                     SHOW_PLACEHOLDER to showPlaceHolderText
                 )
